@@ -266,7 +266,8 @@ class BaseMiner(ABC):
         headers = self._get_miner_auth_headers(payload)
 
         try:
-            url = f"{self.config.STORAGE_API_URL}/miner/docker-info"
+            base_url = str(self.config.STORAGE_API_URL).rstrip("/")
+            url = f"{base_url}/miner/docker-info"
             response = requests.post(url, json=payload, headers=headers, timeout=10)
             response.raise_for_status()
             bt.logging.success("Docker info synced to storage successfully.")

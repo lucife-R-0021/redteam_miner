@@ -9,10 +9,21 @@ cd "${_PROJECT_DIR}" || exit 2
 
 
 # shellcheck disable=SC1091
-[ -f .env ] && . .env
+if [ -f .env ]; then
+	set -a
+	# shellcheck disable=SC1091
+	. .env
+	set +a
+fi
 
 
-if ! command -v python >/dev/null 2>&1; then
+if [ -f "${_PROJECT_DIR}/venv/bin/python" ]; then
+	_PYTHON="${_PROJECT_DIR}/venv/bin/python"
+elif command -v python >/dev/null 2>&1; then
+	_PYTHON="python"
+elif command -v python3 >/dev/null 2>&1; then
+	_PYTHON="python3"
+else
 	echo "[ERROR]: Not found 'python' command, please install it first!" >&2
 	exit 1
 fi
@@ -23,7 +34,7 @@ fi
 main()
 {
 	echo "[INFO]: Starting agent miner..."
-	python -u -m src.miner || exit 2
+	"${_PYTHON}" -u -m src.miner || exit 2
 
 	echo "[OK]: Done."
 	exit 0
